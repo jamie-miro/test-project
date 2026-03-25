@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Miro – Dashboard</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #fff;
+      color: #1a1a1a;
+      min-height: 100vh;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      z-index: 100;
+      background: #fff;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-hamburger {
+      width: 36px; height: 36px;
+      border: none; background: none;
+      cursor: pointer;
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: center; gap: 5px;
+      border-radius: 8px;
+    }
+    .nav-hamburger:hover { background: #f5f5f5; }
+    .nav-hamburger span {
+      display: block; width: 18px; height: 2px; background: #333; border-radius: 2px;
+    }
+
+    .nav-logo {
+      width: 36px; height: 36px;
+      background: #050038;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .nav-logo svg { width: 20px; height: 20px; }
+
+    .nav-brand {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+    }
+
+    .nav-cursor-area {
+      position: relative;
+      margin-left: 24px;
+    }
+
+    .cursor-tooltip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .cursor-icon {
+      width: 0; height: 0;
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+      border-bottom: 12px solid;
+      transform: rotate(-30deg);
+      flex-shrink: 0;
+    }
+    .cursor-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #fff;
+      padding: 3px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .cursor-tjard .cursor-icon { border-bottom-color: #e8533a; }
+    .cursor-tjard .cursor-label { background: #e8533a; }
+
+    .nav-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-btn {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: 1.5px solid #e0e0e0;
+      background: #fff;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .icon-btn:hover { background: #f5f5f5; }
+
+    .avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .avatar-placeholder {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6b8cff, #a855f7);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .create-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 18px;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 24px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .create-btn:hover { background: #1d4ed8; }
+
+    /* ── MAIN ── */
+    main {
+      padding-top: 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hero {
+      width: 100%;
+      max-width: 740px;
+      padding: 60px 24px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    h1 {
+      font-size: 48px;
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      text-align: center;
+    }
+
+    /* Search */
+    .search-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      background: #f3f3f3;
+      border-radius: 36px;
+      padding: 0 16px;
+      height: 56px;
+      gap: 12px;
+      border: 1.5px solid transparent;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .search-bar:focus-within {
+      background: #fff;
+      border-color: #2563eb;
+    }
+    .search-bar input {
+      flex: 1;
+      border: none;
+      background: none;
+      font-size: 16px;
+      color: #333;
+      outline: none;
+    }
+    .search-bar input::placeholder { color: #aaa; }
+    .search-icon-btn {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: none;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      color: #555;
+      transition: background 0.15s;
+    }
+    .search-icon-btn:hover { background: #e8e8e8; }
+
+    /* Chips */
+    .chips {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border: 1.5px solid #e0e0e0;
+      border-radius: 24px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #333;
+      cursor: pointer;
+      background: #fff;
+      transition: background 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+    .chip:hover { background: #f5f5f5; border-color: #ccc; }
+    .chip-more {
+      padding: 8px 12px;
+      color: #666;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      background: #f0f0f0;
+      border-radius: 28px;
+      padding: 4px;
+      gap: 2px;
+      margin-top: 16px;
+    }
+    .tab {
+      padding: 8px 28px;
+      border-radius: 24px;
+      border: none;
+      background: none;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, box-shadow 0.15s;
+      color: #555;
+    }
+    .tab.active {
+      background: #fff;
+      color: #111;
+      font-weight: 600;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+    }
+
+    /* ── GRID ── */
+    .grid-section {
+      width: 100%;
+      max-width: 960px;
+      padding: 32px 24px 60px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      position: relative;
+    }
+
+    .board-card {
+      border: 1.5px solid #e8e8e8;
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: box-shadow 0.2s;
+      background: #fff;
+    }
+    .board-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+
+    .board-canvas {
+      height: 200px;
+      background: #fafafa;
+      position: relative;
+    }
+
+    /* Colored board previews */
+    .board-card:nth-child(1) .board-canvas {
+      background: linear-gradient(135deg, #fff8f0 0%, #ffeedd 100%);
+    }
+    .board-card:nth-child(2) .board-canvas {
+      background: linear-gradient(135deg, #f0f4ff 0%, #e0e8ff 100%);
+    }
+    .board-card:nth-child(3) .board-canvas {
+      background: linear-gradient(135deg, #f0fff4 0%, #d0f0e0 100%);
+    }
+
+    /* sticky note decorations inside board previews */
+    .sticky {
+      position: absolute;
+      border-radius: 4px;
+      width: 60px; height: 55px;
+    }
+
+    /* Floating cursors on the grid */
+    .floating-cursor {
+      position: absolute;
+      display: flex;
+      align-items: flex-start;
+      gap: 5px;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .floating-cursor .cursor-icon {
+      margin-top: 0;
+      flex-shrink: 0;
+    }
+
+    .cursor-marta { top: 12px; right: 180px; }
+    .cursor-marta .cursor-icon { border-bottom-color: #7c3aed; }
+    .cursor-marta .cursor-label { background: #7c3aed; }
+
+    .cursor-polina { top: 210px; left: 300px; }
+    .cursor-polina .cursor-icon { border-bottom-color: #ec4899; }
+    .cursor-polina .cursor-label { background: #ec4899; }
+
+    .cursor-warwick { top: 246px; left: 120px; }
+    .cursor-warwick .cursor-icon { border-bottom-color: #555; }
+    .cursor-warwick .cursor-label { background: #555; }
+
+    /* Weather card */
+    .weather-card {
+      border: 1.5px solid #e8e8e8;
+      border-radius: 16px;
+      padding: 24px;
+      background: #fff;
+      cursor: pointer;
+      transition: box-shadow 0.2s;
+    }
+    .weather-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+
+    .weather-card h3 {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .weather-card p {
+      font-size: 14px;
+      color: #555;
+      margin-bottom: 20px;
+    }
+
+    .weather-days {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+    .weather-day {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .day-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: #555;
+    }
+    .weather-icon {
+      font-size: 28px;
+    }
+
+    /* Board meta */
+    .board-meta {
+      padding: 14px 16px;
+      border-top: 1.5px solid #f0f0f0;
+    }
+    .board-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #111;
+    }
+    .board-sub {
+      font-size: 12px;
+      color: #888;
+      margin-top: 2px;
+    }
+
+    /* Decorative sticky notes in previews */
+    .note-yellow { background: #ffe566; }
+    .note-pink   { background: #ff8fcf; }
+    .note-blue   { background: #7ec8f4; }
+    .note-green  { background: #8cf0b0; }
+    .note-orange { background: #ffa94d; }
+  </style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <div class="nav-left">
+    <button class="nav-hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+
+    <div class="nav-logo">
+      <svg viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="9" fill="#fff" opacity="0.15"/>
+        <path d="M8 7h8M8 12h8M8 17h5" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <span class="nav-brand">miro</span>
+
+    <div class="nav-cursor-area">
+      <div class="cursor-tooltip cursor-tjard">
+        <div class="cursor-icon"></div>
+        <span class="cursor-label">Tjard Reimann</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-right">
+    <button class="icon-btn" aria-label="Notifications">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2" stroke-linecap="round">
+        <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+        <path d="M13.73 21a2 2 0 01-3.46 0"/>
+      </svg>
+    </button>
+
+    <div class="avatar-placeholder">J</div>
+
+    <button class="create-btn">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <path d="M7 1v12M1 7h12" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      Create
+    </button>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<main>
+  <div class="hero">
+    <h1>Welcome back, Jeff</h1>
+
+    <div class="search-bar">
+      <input type="text" placeholder="Create or ask anything" />
+      <button class="search-icon-btn" aria-label="Voice input">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <rect x="9" y="2" width="6" height="11" rx="3"/>
+          <path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/>
+        </svg>
+      </button>
+      <button class="search-icon-btn" aria-label="Waveform">
+        <svg width="20" height="18" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M2 9h2M6 5v8M10 2v14M14 5v8M18 3v12M22 9h2"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="chips">
+      <button class="chip">💰 Prep for quarterly review</button>
+      <button class="chip">💬 Compare roadmap to insights</button>
+      <button class="chip">💬 Another</button>
+      <button class="chip chip-more">···</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" id="tab-for-you" onclick="switchTab('for-you')">For you</button>
+      <button class="tab" id="tab-recent" onclick="switchTab('recent')">Recent</button>
+    </div>
+  </div>
+
+  <!-- ── GRID ── -->
+  <div class="grid-section">
+    <!-- Floating cursors -->
+    <div class="floating-cursor cursor-marta">
+      <div class="cursor-icon" style="transform:rotate(-30deg)"></div>
+      <span class="cursor-label" style="background:#7c3aed;color:#fff;font-size:12px;font-weight:600;padding:3px 8px;border-radius:4px;">Marta Domingo</span>
+    </div>
+    <div class="floating-cursor cursor-polina">
+      <div class="cursor-icon" style="transform:rotate(-30deg);border-bottom-color:#ec4899"></div>
+      <span class="cursor-label" style="background:#ec4899;color:#fff;font-size:12px;font-weight:600;padding:3px 8px;border-radius:4px;">Polina Rybakova</span>
+    </div>
+    <div class="floating-cursor cursor-warwick">
+      <div class="cursor-icon" style="transform:rotate(-30deg);border-bottom-color:#555"></div>
+      <span class="cursor-label" style="background:#555;color:#fff;font-size:12px;font-weight:600;padding:3px 8px;border-radius:4px;">Warwick Kay</span>
+    </div>
+
+    <!-- Board 1 -->
+    <div class="board-card">
+      <div class="board-canvas">
+        <div class="sticky note-yellow" style="top:30px;left:30px;transform:rotate(-2deg)"></div>
+        <div class="sticky note-pink"   style="top:40px;left:110px;transform:rotate(3deg)"></div>
+        <div class="sticky note-blue"   style="top:90px;left:60px;transform:rotate(-1deg)"></div>
+      </div>
+      <div class="board-meta">
+        <div class="board-title">Q2 Planning Board</div>
+        <div class="board-sub">Edited 2 hours ago · 4 members</div>
+      </div>
+    </div>
+
+    <!-- Board 2 + weather -->
+    <div style="display:flex;flex-direction:column;gap:20px;">
+      <div class="board-card">
+        <div class="board-canvas">
+          <div class="sticky note-orange" style="top:25px;left:40px;transform:rotate(2deg)"></div>
+          <div class="sticky note-green"  style="top:35px;left:120px;transform:rotate(-2deg)"></div>
+        </div>
+        <div class="board-meta">
+          <div class="board-title">Design System 2026</div>
+          <div class="board-sub">Edited yesterday · 8 members</div>
+        </div>
+      </div>
+
+      <div class="weather-card">
+        <h3>Storm Warning!</h3>
+        <p>San Francisco expecting heavy rains that may effect flights</p>
+        <div class="weather-days">
+          <div class="weather-day">
+            <span class="day-label">Mon</span>
+            <span class="weather-icon">🌥️</span>
+          </div>
+          <div class="weather-day">
+            <span class="day-label">Tues</span>
+            <span class="weather-icon">🌧️</span>
+          </div>
+          <div class="weather-day">
+            <span class="day-label">Wed</span>
+            <span class="weather-icon">🌧️</span>
+          </div>
+          <div class="weather-day">
+            <span class="day-label">Thur</span>
+            <span class="weather-icon">🌥️</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Board 3 (bottom left) -->
+    <div class="board-card">
+      <div class="board-canvas">
+        <div class="sticky note-blue"   style="top:30px;left:30px;transform:rotate(1deg)"></div>
+        <div class="sticky note-yellow" style="top:50px;left:110px;transform:rotate(-3deg)"></div>
+        <div class="sticky note-pink"   style="top:100px;left:55px;transform:rotate(2deg)"></div>
+      </div>
+      <div class="board-meta">
+        <div class="board-title">User Research Synthesis</div>
+        <div class="board-sub">Edited 3 days ago · 3 members</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  function switchTab(tab) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+  }
+
+  // Animate cursors gently
+  const cursors = [
+    { el: document.querySelector('.cursor-marta'),  dx: 0.4, dy: 0.3 },
+    { el: document.querySelector('.cursor-polina'), dx: -0.3, dy: 0.5 },
+    { el: document.querySelector('.cursor-warwick'),dx: 0.5, dy: -0.3 },
+  ];
+  cursors.forEach(c => {
+    let x = 0, y = 0, t = Math.random() * Math.PI * 2;
+    setInterval(() => {
+      t += 0.02;
+      x += Math.sin(t * c.dx * 3) * 0.4;
+      y += Math.cos(t * c.dy * 3) * 0.4;
+      c.el.style.transform = `translate(${x}px, ${y}px)`;
+    }, 50);
+  });
+</script>
+
+</body>
+</html>
